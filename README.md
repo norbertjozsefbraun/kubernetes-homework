@@ -76,17 +76,41 @@ A [kezdeti beállítással](pictures/cpucons-during-loadg-standard.png) (1 / 5 /
 | nginx-frontend | 50m / 250m | 64Mi / 128Mi |
 | python-load-generator | 50m / 200m | 64Mi / 128Mi |
 
-1. **CPU request és limit különbsége:** a request a konténernek garantált CPU, ez alapján ütemez a scheduler. A limit a felső korlát, amit nem léphet túl.
-2. **Ha a konténer több CPU-t használna a limitnél:** a kernel visszafogja (throttling), de nem állítja le, csak lassabban fut.
-3. **Ha túllépi a memória limitet:** a kernel leállítja (`OOMKilled`), majd a kubelet újraindítja.
-4. **Miért fontos a CPU request a HPA-nak:** a HPA a kihasználtságot a request százalékában számolja, request nélkül nem tud skálázni.
-5. **Magas terhelésnél mi használja a legtöbb CPU-t:** a python-backend podok, mert ők számolják a prímeket. A load generator csak a válaszokra vár.
+### Kérdések (task.pdf, 5. fejezet: Resource monitoring and limits)
+
+**1. What is the difference between CPU requests and CPU limits?**
+
+A request a konténernek garantált CPU, ez alapján ütemez a scheduler. A limit a felső korlát, amit nem léphet túl.
+
+**2. What happens when a container tries to consume more CPU than its limit?**
+
+A kernel visszafogja (throttling), de nem állítja le, csak lassabban fut.
+
+**3. What happens when a container exceeds its memory limit?**
+
+A kernel leállítja (`OOMKilled`), majd a kubelet újraindítja.
+
+**4. Why are CPU requests important for HPA?**
+
+A HPA a kihasználtságot a request százalékában számolja, request nélkül nem tud skálázni.
+
+**5. Which component should consume most of the CPU during the high-load experiment?**
+
+A python-backend podok, mert ők számolják a prímeket. A load generator csak a válaszokra vár.
 
 ## 7. HPA
 
-A `python-hpa` 2 és 5 replika között skálázza a backendet, a cél 50% átlagos CPU-kihasználtság. A kihasználtság a CPU-használat és a request (100m) hányadosa. Ha ez 50% felett van, a HPA növeli a replikák számát, ha alatta, csökkenti:
+A `python-hpa` 2 és 5 replika között skálázza a backendet, a cél 50% átlagos CPU-kihasználtság.
+
+### Kérdés (task.pdf, 6. fejezet: Horizontal Pod Autoscaling)
+
+**Explain the relationship between CPU requests, CPU utilization, and HPA scaling.**
+
+A kihasználtság a CPU-használat és a request (100m) hányadosa. Ha ez 50% felett van, a HPA növeli a replikák számát, ha alatta, csökkenti:
 
 `kívánt replikák = ceil(aktuális replikák * kihasználtság / 50%)`
+
+### A skálázás eredménye
 
 Alacsony terhelésnél 2 replika futott. Magas terhelésnél a HPA 5-re skálázott, és ott meg is állt, pedig a kihasználtság 400% felett volt:
 
@@ -112,7 +136,7 @@ Egy második törlés közben másodpercenként hívtam a frontendet. Mivel csak
 
 ![](pictures/stopped-working-frontend-while-deletion-when-nginx-was-deleted.png)
 
-A 7.3 feladat magyarázatai a `README.txt` fájlban vannak.
+A 7.3 feladat öt kérdése és a válaszok a [README.txt](README.txt) fájlban vannak, ahogy a feladat kéri.
 
 ## 9. Helm
 
@@ -121,6 +145,10 @@ A 7.3 feladat magyarázatai a `README.txt` fájlban vannak.
 helm status webapp -n r89ty7
 helm uninstall webapp -n r89ty7    # eltávolítás
 ```
+
+### Kérdés (task.pdf, 9.5 F: Uninstall the application)
+
+**Explain which resources are removed and what happens to the namespace.**
 
 A `helm uninstall` a chart összes erőforrását törli (Deploymentek, Service-ek, ConfigMapek, HPA). A namespace megmarad, mert az nem része a chartnak, hanem a `--create-namespace` hozza létre.
 
