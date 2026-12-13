@@ -1,0 +1,33 @@
+apiVersion: v1
+data:
+  default.conf: |
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+
+        location /api/ {
+            proxy_pass http://python-backend:8080;
+        }
+
+        location = /health {
+            proxy_pass http://python-backend:8080;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Kubernetes homework - R89TY7</title>
+    </head>
+    <body>
+      <h1>Kubernetes homework - Two-tier web application (UPDATED PAGE v2)</h1>
+      <p><a href="/api/message">Get backend message</a></p>
+      <p><a href="/api/info">Get backend info</a></p>
+      <p><a href="/api/compute?seconds=5">Run CPU-intensive calculation</a></p>
+    </body>
+    </html>
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: r89ty7
