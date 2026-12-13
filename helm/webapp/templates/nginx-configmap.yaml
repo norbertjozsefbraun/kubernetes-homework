@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.nginx.configMapName }}
+  namespace: {{ .Release.Namespace }}
+data:
+  default.conf: |
+    server {
+        listen {{ .Values.nginx.containerPort }};
+        root /usr/share/nginx/html;
+
+        location /api/ {
+            proxy_pass http://{{ .Values.python.name }}:{{ .Values.python.service.port }};
+        }
+
+        location = /health {
+            proxy_pass http://{{ .Values.python.name }}:{{ .Values.python.service.port }};
+        }
+    }
+  index.html: |
+{{ .Files.Get "files/index.html" | indent 4 }}

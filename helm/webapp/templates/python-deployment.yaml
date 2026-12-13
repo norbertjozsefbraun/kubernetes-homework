@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.python.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.python.name }}
+spec:
+  replicas: {{ .Values.python.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.python.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.python.name }}
+    spec:
+      containers:
+        - name: {{ .Values.python.name }}
+          image: "{{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.python.containerPort }}
+          env:
+            - name: APP_MODE
+              value: {{ .Values.python.appMode | quote }}
+          resources:
+            {{- toYaml .Values.python.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.python.probes.path }}
+              port: http
+            {{- toYaml .Values.python.probes.readiness | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.python.probes.path }}
+              port: http
+            {{- toYaml .Values.python.probes.liveness | nindent 12 }}

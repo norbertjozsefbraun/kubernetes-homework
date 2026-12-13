@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.loadGenerator.configMapName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.loadGenerator.name }}
+data:
+  BACKEND_URL: "http://{{ .Values.python.name }}:{{ .Values.python.service.port }}"
+  REQUEST_INTERVAL: {{ .Values.loadGenerator.config.requestInterval | quote }}
+  COMPUTE_DURATION: {{ .Values.loadGenerator.config.computeDuration | quote }}
+  CONCURRENT_REQUESTS: {{ .Values.loadGenerator.config.concurrentRequests | quote }}

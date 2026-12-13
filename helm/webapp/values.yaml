@@ -1,0 +1,73 @@
+python:
+  name: python-backend
+  image:
+    repository: bnorbi724/python-homework
+    tag: "1.0"
+  replicas: 2
+  appMode: server
+  containerPort: 5000
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+  probes:
+    path: /health
+    readiness:
+      initialDelaySeconds: 3
+      periodSeconds: 5
+      timeoutSeconds: 5
+      failureThreshold: 3
+    liveness:
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+
+hpa:
+  name: python-hpa
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  name: nginx-frontend
+  configMapName: nginx-config
+  image:
+    repository: nginx
+    tag: "1.27-alpine"
+  replicas: 1
+  containerPort: 80
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 31351
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+loadGenerator:
+  name: python-load-generator
+  configMapName: load-generator-config
+  replicas: 1
+  appMode: load-generator
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+  config:
+    requestInterval: 1
+    computeDuration: 5
+    concurrentRequests: 3
