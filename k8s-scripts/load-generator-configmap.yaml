@@ -8,5 +8,5 @@ metadata:
 data:
   BACKEND_URL: "http://python-backend:8080"
   REQUEST_INTERVAL: "1"
-  COMPUTE_DURATION: "5"
-  CONCURRENT_REQUESTS: "3"
+  COMPUTE_DURATION: "8"
+  CONCURRENT_REQUESTS: "6"
