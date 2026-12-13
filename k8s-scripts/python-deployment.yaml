@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: python-backend
-          image: bnorbi724/python-homework:1.0
+          image: bnorbi724/python-homework:2.0
           ports:
             - name: http
               containerPort: 5000

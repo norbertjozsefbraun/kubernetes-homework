@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 from flask import Flask, jsonify, request
 
-APP_VERSION = "1.0"
-MESSAGE = "Hello from Python!"
+APP_VERSION = "2.0"
+MESSAGE = "Hello from Python v2.0 - deployed with a rolling update!"
 MAX_COMPUTE_SECONDS = 15
 
 app = Flask(__name__)
