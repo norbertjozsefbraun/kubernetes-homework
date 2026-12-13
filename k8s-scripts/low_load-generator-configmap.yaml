@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: r89ty7
+  labels:
+    app: python-load-generator
+data:
+  BACKEND_URL: "http://python-backend:8080"
+  REQUEST_INTERVAL: "10"
+  COMPUTE_DURATION: "1"
+  CONCURRENT_REQUESTS: "1"
